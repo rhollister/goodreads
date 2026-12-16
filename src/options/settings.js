@@ -592,3 +592,134 @@ function updateSampleFormats() {
 		});
 	});
 }
+// hoopla toggle (a friend's addition, Dec 2026) — default ON
+chrome.storage.sync.get(["searchHoopla"], function(obj) {
+	$("input.hooplaToggle").prop('checked', obj["searchHoopla"] !== false);
+});
+$("input.hooplaToggle").change(function() {
+	chrome.storage.sync.set({ searchHoopla: $(this).is(':checked') });
+});
+
+// Hoopla arsenal import (sage, v5.5.0) — cards stored locally only
+// v5.5.2 FIX: upstream disables EVERY button on this page at load
+// ($("button").prop('disabled', true)) and re-enables only its own pair —
+// which grayed out ours. Un-disable ours explicitly (after their line runs;
+// this file's append lands at the end of the script, so we run later).
+$("#hooplaImportBtn, #hooplaAddBtn").prop('disabled', false);
+chrome.storage.local.get(["hooplaAccounts"], function(obj) {
+	const accts = obj["hooplaAccounts"] || [];
+	if (accts.length) {
+		$("#hooplaImportStatus").text(accts.length + " hoopla accounts loaded");
+	}
+});
+$("#hooplaImportBtn").on("click", function() {
+	try {
+		const parsed = JSON.parse($("#hooplaImportBox").val());
+		const raw = (parsed.accounts || []);
+		const accts = raw
+			.filter(function(a) { return a.card; })
+			.map(function(a) {
+				return {
+					label: a.label || a.name || "hoopla",
+					name: a.name || a.label || "hoopla",
+					card: String(a.card).trim(),
+					pin: String(a.pin || "").trim(),
+					enabled: a.enabled !== false
+				};
+			});
+		if (!accts.length) {
+			$("#hooplaImportStatus").text("No accounts found in that JSON");
+			return;
+		}
+		chrome.storage.local.set({ hooplaAccounts: accts }, function() {
+			const libs = {};
+			accts.forEach(function(a) { libs[a.name] = 1; });
+			$("#hooplaImportStatus").text("Imported " + accts.length + " accounts across " + Object.keys(libs).length + " libraries ✓ (local only)");
+			hooplaRenderAccounts(); // v5.6.0: the list used to wait for a reload to show the import
+		});
+	} catch (e) {
+		$("#hooplaImportStatus").text("Couldn't parse: " + e.message);
+	}
+});
+
+// Hoopla account manager (v5.5.1): list + add + remove, all local-only
+// v5.6.0: per-account on/off toggle (retired cards go to library heaven without
+// deletion — sweep skips them, roster keeps them) + real token-cache cleanup
+// (the old remove cleared a key name that never existed) + dimmed disabled rows
+function hooplaForgetToken(card) {
+	chrome.storage.local.get(["hooplaTokenCache"], function(o) {
+		const m = o["hooplaTokenCache"] || {};
+		if (m[card]) {
+			delete m[card];
+			chrome.storage.local.set({ hooplaTokenCache: m });
+		}
+	});
+}
+function hooplaRenderAccounts() {
+	chrome.storage.local.get(["hooplaAccounts"], function(obj) {
+		const accts = obj["hooplaAccounts"] || [];
+		const box = $("#hooplaAccountList");
+		box.empty();
+		if (!accts.length) {
+			box.html("<i>No hoopla accounts loaded yet — import or add below.</i>");
+			return;
+		}
+		const libs = {};
+		accts.forEach(function(a) { libs[a.name] = (libs[a.name] || 0) + 1; });
+		const onCount = accts.filter(function(a) { return a.enabled !== false; }).length;
+		box.append($("<div></div>").text(accts.length + " accounts (" + onCount + " on) across " + Object.keys(libs).length + " libraries:"));
+		accts.forEach(function(a, idx) {
+			const masked = a.card.length > 4 ? "••••" + a.card.slice(-4) : a.card;
+			const isOn = a.enabled !== false;
+			const row = $("<div></div>").css(isOn ? {} : { opacity: "0.45" }).append(
+				$("<input type='checkbox'></input>").prop("checked", isOn).attr("title", "search this account").css({ marginRight: "4px" }).on("change", function() {
+					const on = $(this).is(":checked");
+					chrome.storage.local.get(["hooplaAccounts"], function(o2) {
+						const arr = o2["hooplaAccounts"] || [];
+						if (arr[idx]) { arr[idx].enabled = on; }
+						chrome.storage.local.set({ hooplaAccounts: arr }, function() {
+							if (!on) { hooplaForgetToken(a.card); }
+							hooplaRenderAccounts();
+						});
+					});
+				}),
+				$("<span></span>").text("• " + a.name + " — " + masked + (a.proven ? " ★" : "") + (isOn ? "" : " (library heaven)")),
+				$("<button></button>").text("remove").css({ marginLeft: "8px", fontSize: "11px" }).on("click", function() {
+					chrome.storage.local.get(["hooplaAccounts"], function(o2) {
+						const rest = (o2["hooplaAccounts"] || []).filter(function(x, i2) { return i2 !== idx; });
+						chrome.storage.local.set({ hooplaAccounts: rest }, function() {
+							hooplaForgetToken(a.card);
+							hooplaRenderAccounts();
+						});
+					});
+				})
+			);
+			box.append(row);
+		});
+	});
+}
+hooplaRenderAccounts();
+
+$("#hooplaAddBtn").on("click", function() {
+	const name = $("#hooplaAddName").val().trim();
+	const card = $("#hooplaAddCard").val().trim();
+	let pin = $("#hooplaAddPin").val().trim();
+	if (!name || !card) {
+		$("#hooplaAddStatus").text("Library name and card number are both needed");
+		return;
+	}
+	if (!pin) { pin = "0317"; } // the user's rule: no PIN given → 0317 (or not required)
+	chrome.storage.local.get(["hooplaAccounts"], function(obj) {
+		const accts = obj["hooplaAccounts"] || [];
+		if (accts.some(function(a) { return a.card === card; })) {
+			$("#hooplaAddStatus").text("That card is already in the arsenal");
+			return;
+		}
+		accts.push({ label: name, name: name, card: card, pin: pin, enabled: true, proven: true });
+		chrome.storage.local.set({ hooplaAccounts: accts }, function() {
+			$("#hooplaAddStatus").text("Added " + name + " ✓");
+			$("#hooplaAddName").val(""); $("#hooplaAddCard").val(""); $("#hooplaAddPin").val("");
+			hooplaRenderAccounts();
+		});
+	});
+});

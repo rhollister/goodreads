@@ -1,0 +1,73 @@
+{
+  "name": "Available Reads",
+  "short_name": "AvailableReads",
+  "version": "5.6.2",
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArZa3bNx6Jb3efAYMjCcKeqzt5jvuVUPCXZdVu47cTVI8TzjTJGEbYtY6+dCSuaDliQD4g135837wP/vUYlqqR7O9NxsCv+oB9qxQ7iQhGkiW9ZS6KE9Leyi+7BePteY8amzirUGPH7jKAD0IuMOeAlj391va/DlxpOjOTvGm9aocG4O/OQBE2m7AGumTHFoDi8LQrihac0B9JzibE4dIQzb+iNRV+DxXwkE0jek5j7W4hLiBgX6HgI7srvatx6XsE7mQJq1CoCCu+ayMi/WlUmv2If4pNn01UMauCeTvavzmELnUMGhQhgbqSNXDv23deNVogTqDAp+jqrO17WEDBQIDAQAB",
+  "description": "Displays availability of ebooks and audiobooks from your local library on GoodReads pages. Audible edition: also shows availability on Audible pages, plus hoopla.",
+  "homepage_url": "https://github.com/cerinawithasea1/goodreads",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "src/options/index.html"
+  },
+  "permissions": [
+    "storage",
+    "webRequest",
+    "declarativeNetRequest"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.goodreads.com/*"
+      ],
+      "js": [
+        "src/goodreads_inject.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.overdrive.com/libraries"
+      ],
+      "js": [
+        "src/overdrive_inject.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.audible.com/*"
+      ],
+      "js": [
+        "src/audible_inject.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/throbber.gif",
+        "icons/icon25.png",
+        "icons/icon25-hover.png",
+        "icons/icon48.png",
+        "src/options/index.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "content_security_policy": {},
+  "host_permissions": [
+    "*://www.goodreads.com/*",
+    "*://*.overdrive.com/*",
+    "*://*.audible.com/*",
+    "*://*.hoopladigital.com/*"
+  ]
+}

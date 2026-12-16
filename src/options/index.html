@@ -170,6 +170,24 @@ div.ARdesc {
           </td><td class="preferences">
             <label><input class="check showFormat" type="checkbox" name="showFormat" value="eBook">eBooks</label><br/>
             <label><input class="check showFormat" type="checkbox" name="showFormat" value="audioBook">Audiobooks</label><br/>
+            <label><input class="check hooplaToggle" type="checkbox" name="searchHoopla" value="searchHoopla">Search hoopla (instant borrow, no waitlists)</label><br/>
+            <div style="margin-top:8px; padding:8px; border:1px solid #ccc; max-width:520px">
+              <b>Hoopla arsenal</b> — search ALL your hoopla libraries, labeled per library.<br/>
+              Paste the contents of hooplaAccounts.json here, then click Import.<br/>
+              <textarea id="hooplaImportBox" rows="4" style="width:97%; font-size:11px; font-family:monospace"></textarea><br/>
+              <button id="hooplaImportBtn" style="margin-top:4px">Import hoopla accounts</button>
+              <span id="hooplaImportStatus" style="margin-left:8px"></span><br/>
+              <span style="font-size:11px; color:#666">Stored on this machine only — never synced, never uploaded. Failed logins are skipped automatically.</span>
+              <div style="margin-top:10px; border-top:1px dotted #ccc; padding-top:8px">
+                <b>Add a single hoopla library</b> (when you get a new card):<br/>
+                <input id="hooplaAddName" placeholder="Library name" style="width:180px">
+                <input id="hooplaAddCard" placeholder="Card number" style="width:180px">
+                <input id="hooplaAddPin" placeholder="PIN (blank = 0317)" style="width:150px">
+                <button id="hooplaAddBtn" style="margin-top:4px">Add account</button>
+                <span id="hooplaAddStatus" style="margin-left:8px"></span>
+                <div id="hooplaAccountList" style="margin-top:6px; font-size:12px; max-height:180px; overflow:auto"></div>
+              </div>
+            </div>
           </td></tr>
           </table>
           </td>
