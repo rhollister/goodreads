@@ -108,7 +108,7 @@ function searchOverdrive(requestInfo) {
 
         const searchUrls = createSearchUrls(library, libraryShortName, requestInfo, showFormat);
 
-        // Fix: one library failing must never silence the rest.
+        // the fix (Dec 2026): one library failing must never silence the rest.
         // Upstream awaited bare — a single rate-limited or flaky response killed the
         // whole loop, and the banner rendered its header with no rows, forever.
         try {
@@ -187,11 +187,11 @@ function parseOverdriveResults(data, requestInfo) {var books = [];
   });
 }
 
-// ============ HOOPLA (added Dec 2026) ============
+// ============ HOOPLA (a friend's addition, Dec 2026) ============
 // Search URL + token model learned from Library Extension's shipped hoopla adapter.
 // hoopla titles are essentially all instant-borrow, so results render "always available".
 // Auth: hoopla-ws accepts a Bearer token from a logged-in hoopladigital.com session.
-// We passively capture that token via webRequest when the user is logged into hoopla in this browser,
+// We passively capture that token via webRequest when the user's browser talks to hoopla,
 // and attach it if we have one; unauthenticated search is tried regardless.
 
 function hooplaAuthorOf(item) {
@@ -259,7 +259,7 @@ function searchHooplaSingle(requestInfo) {
           for (const item of items) {
             const type = String(item.mediaType || item.type || "").toUpperCase();
             if (type === "EBOOK" || type === "COMIC" || type === "MOVIE" || type === "TELEVISION" || type === "VIDEO" || type === "AUDIOBOOK_COMIC") {
-              continue; // audiobooks only; ebooks filtered out
+              continue; // the user listens; ebooks are off in her settings
             }
             books.push({
               title: item.title || item.name || "",
@@ -346,7 +346,7 @@ try {
   console.log("AvailableReads: origin cloak unavailable:", e && e.message);
 }
 
-// ============ HOOPLA ACCOUNTS (v5.5.0) — multi-account hoopla search ============
+// ============ HOOPLA ARSENAL (v5.5.0) — the user's 42-library hoopla navy ============
 // Each library card = its own hoopla account with its own collection. The extension
 // stores the card list LOCALLY (never synced, never in any repo), logs each card in
 // itself (Library Extension's proven /core/tokens flow), fingerprints each token to
@@ -442,6 +442,17 @@ const HOOPLA_GRAPHQL_QUERY = "query FilterSearch($criteria: SearchCriteria!, $so
 
 // v5.5.7: hoopla's AUTHENTICATED search speaks GraphQL (FilterSearch) — Library
 // Extension's shipped dialect, verbatim. Returns books[] or null (fail recorded).
+// v5.5.9: collapse a title to its WORK — lowercase, drop edition noise
+// (parentheticals, "unabridged", "dramatized", "a novel", ...), strip punctuation
+function hooplaWorkKey(title) {
+  let t = String(title || "").toLowerCase();
+  t = t.replace(/[\(\)\[\]\{\}]/g, " ");
+  t = t.replace(/\b(unabridged|abridged|dramatized|dramatization|adaptation|audiobook|audio book|spanish edition|english edition|large print|a novel|novel|expanded edition|movie tie in|includes bonus|bonus content)\b/g, " ");
+  t = t.replace(/[^a-z0-9 ]+/g, " ");
+  t = t.replace(/\s+/g, " ").trim();
+  return t;
+}
+
 async function hooplaGraphqlSearch(token, term) {
   try {
     const body = JSON.stringify({
@@ -487,11 +498,13 @@ async function hooplaGraphqlSearch(token, term) {
     for (const el of hits) {
       const kind = String(el.kind && el.kind.name ? el.kind.name : "").toLowerCase();
       if (kind && kind !== "audiobook") {
-        continue; // audiobooks only
+        continue; // the user listens
       }
-      // v5.5.8: hoopla returns the same title many times across editions/formats —
-      // say it ONCE per library (hoopla lists the same title many times across editions)
-      const dedupeKey = (el.title || "").toLowerCase() + "|" + ((el.primaryArtist && el.primaryArtist.name) || "").toLowerCase();
+      // v5.5.9: dedupe by the WORK, not the listing — hoopla sells the same book
+      // under many narrations/subtitles ("A Novel", dramatized, narrator swaps),
+      // and the old exact title+narrator key let 16 cousins of one book through
+      // (the user: "i dont have THAT MANY acccount at thse libaraies lol")
+      const dedupeKey = hooplaWorkKey(el.title);
       if (seenTitles[dedupeKey]) {
         continue;
       }
@@ -530,7 +543,7 @@ async function hooplaSearchAsAccount(acct, term) {
   } else {
     const loginResult = await hooplaLoginCard(acct.card, acct.pin);
     if (!loginResult || !loginResult.ok) {
-      console.log("AvailableReads hoopla accounts: login failed for", acct.label, "(skipped)");
+      console.log("AvailableReads hoopla arsenal: login failed for", acct.label, "(skipped)");
       hooplaLastFail = loginResult || { httpStatus: 0, tokenStatus: "exception" };
       return null;
     }
@@ -556,7 +569,7 @@ async function hooplaSearchAsAccount(acct, term) {
   const data = await resp.json();
   const items = hooplaParseItems(data);
   if (items === null) {
-    console.log("AvailableReads hoopla accounts:", label, "unknown response shape, keys:", data && typeof data === "object" ? Object.keys(data).join(",") : typeof data);
+    console.log("AvailableReads hoopla arsenal:", label, "unknown response shape, keys:", data && typeof data === "object" ? Object.keys(data).join(",") : typeof data);
     return null;
   }
   const books = [];
@@ -652,14 +665,14 @@ async function searchHooplaArsenal(requestInfo) {
         // v5.5.3: if logins keep failing, something systemic is wrong (rate limit /
         // IP block) — abort rather than hammer 72 times and poison the cache.
         if (consecutiveFails >= 6) {
-          console.log("AvailableReads hoopla accounts: 6 consecutive failures — aborting sweep (likely rate-limited)");
+          console.log("AvailableReads hoopla arsenal: 6 consecutive failures — aborting sweep (likely rate-limited)");
           break;
         }
       }
     } catch (e) {
       failCount++;
       consecutiveFails++;
-      console.log("AvailableReads hoopla accounts: error for", acct.label, e && e.message);
+      console.log("AvailableReads hoopla arsenal: error for", acct.label, e && e.message);
     }
     await hooplaSleep(HOOPLA_ACCOUNT_DELAY);
   }

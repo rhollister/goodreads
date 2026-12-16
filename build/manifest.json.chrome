@@ -1,10 +1,11 @@
 {
   "name": "Available Reads",
   "short_name": "AvailableReads",
-  "version": "5.5.8",
+  "version": "5.6.1",
   "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArZa3bNx6Jb3efAYMjCcKeqzt5jvuVUPCXZdVu47cTVI8TzjTJGEbYtY6+dCSuaDliQD4g135837wP/vUYlqqR7O9NxsCv+oB9qxQ7iQhGkiW9ZS6KE9Leyi+7BePteY8amzirUGPH7jKAD0IuMOeAlj391va/DlxpOjOTvGm9aocG4O/OQBE2m7AGumTHFoDi8LQrihac0B9JzibE4dIQzb+iNRV+DxXwkE0jek5j7W4hLiBgX6HgI7srvatx6XsE7mQJq1CoCCu+ayMi/WlUmv2If4pNn01UMauCeTvavzmELnUMGhQhgbqSNXDv23deNVogTqDAp+jqrO17WEDBQIDAQAB",
   "description": "Displays availability of ebooks and audiobooks from your local library on GoodReads pages. Audible edition: also shows availability on Audible pages, plus hoopla.",
-  "homepage_url": "http://github.com/rhollister",
+  "homepage_url": "https://github.com/cerinawithasea1/goodreads",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",

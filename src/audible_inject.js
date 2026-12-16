@@ -1,4 +1,4 @@
-// Available Reads for Audible — Audible support added December 2026.
+// Available Reads for Audible — the Audible port, December 2026.
 // Self-contained on purpose: nothing here touches the Goodreads path.
 // Extraction strategy follows Library Extension's shipped AudiblePlugin:
 // JSON-LD structured data first, DOM selectors as fallback.
@@ -112,8 +112,8 @@ function audibleElVisible(el) {
 }
 
 function injectAudibleBanner(headerText, bookTitle) {
-	// Anchor hunt, 2026-Audible edition, second pass (after live testing):
-	// the chip proved the banner was INJECTED while the screen proved it INVISIBLE.
+	// Anchor hunt, 2026-Audible edition, second pass (a friend, after the user's eyes beat the chip):
+	// the chip proved the banner was INJECTED while the user's eyes proved it INVISIBLE.
 	// Audible keeps hidden SEO copies of the title (invisible h1s) — anchoring next to
 	// a ghost hangs the banner inside a display:none subtree. So: anchor only to
 	// VISIBLE elements, and the banner verifies its own visibility after hanging.
@@ -289,7 +289,7 @@ function audibleHasResultRows() {
 
 // v5.4.3: ONE consolidated not-found row, correctly named, updated in place.
 // (The old version hardcoded "at hoopla" and stacked a row per empty library —
-// testing caught fourteen of them in a row.)
+// the user's paste caught fourteen of them in a row.)
 // v5.5.3: the sweep reports its own health — one small gray line in the banner
 function audibleShowSummary(summary) {
 	const table = document.getElementById("AGAVAILAUDIBLE");
@@ -500,7 +500,7 @@ setTimeout(injectAvailableReadsAudible, 5000);
 setTimeout(injectAvailableReadsAudible, 10000);
 // THE WATCHMAN (v5.4.1): Audible re-renders product pages after load (ratings,
 // recommendations, price refreshes) and wipes injected nodes. The chip proved the
-// banner was INJECTED and then the screen proved it GONE — the page
+// banner was INJECTED and then the user's screenshot proved it GONE — the page
 // redecorated around it. So the banner posts a watchman: every 4 seconds, if we're
 // on a product page and the banner is missing from the DOM, re-hang it. Audible
 // never gets the last word on where our banner lives.
