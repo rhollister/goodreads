@@ -1,0 +1,279 @@
+<meta charset="UTF-8">
+
+<head>
+  <title>Available Reads</title>
+  <style>
+    td {
+      vertical-align: text-top;
+    }
+    td.title {
+     white-space: nowrap;
+     overflow: hidden;
+   }
+   td.labels label {
+     white-space: nowrap;
+     float:right;
+   }
+   td.padright {
+    padding-right:10px;
+  }
+  button.libraries{
+   float:right;
+   margin-top:3px;
+ }
+ span#errorText {
+  display:inline;
+  text-align: left;
+  padding-left:10px;
+  position:absolute;
+  font-size:14;
+  color:#d00;
+}
+img#mainicon {   position: relative;
+  top: 8px;
+  margin-right:8px;
+}
+div#container
+{
+  border: thin solid;
+  width:600px;
+  padding: 30px;
+}
+div#successText
+{
+  border: thin solid;
+  padding: 10px;
+}
+div.description
+{
+  text-align:left;
+  font-size:16;
+}
+div.heading2
+{
+  text-align:left;
+  font-size:18;
+  font-weight:bold;
+}
+div.heading3
+{
+  text-align:left;
+  font-size:15;
+  font-weight:bold;
+}
+input.manual.text {
+  margin-top:3px;
+  margin-right:50px;
+  width:100%;
+}
+label {
+  margin-top:1px;
+}
+.ODsearch {
+  font-family: "LinetoBrown", "Helvetica Neue", Helvetica, Arial, Verdana, sans-serif;
+}
+#import {
+  text-align: center
+}
+.badge {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  line-height: 27px;
+  text-align: center;
+  border-radius: 50%;
+  background: white;
+}
+#sampleSinglePage a {
+  text-decoration: none
+}
+#sampleSinglePage table {
+  font: 400 1.6rem/1.4375 "Proxima Nova",Montserrat,Arial,sans-serif;
+  font-size: 12px
+}
+#sampleSinglePage table td {
+  vertical-align: bottom;
+}
+span.ARaudiobadge {
+  width: 15px;
+  height: 15px;
+  line-height: 12px;
+  border-radius: 50%;
+  padding-top: 1px;
+  padding-bottom: 2px;
+  background: white;
+}
+td.ARdesc {
+  font-size: 11px
+}
+.ARdesc a {
+  color: black;
+}
+td.preferences {
+  font-size: 13px
+}
+div.ARdesc {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 260px;
+  font-size: 11px
+}
+</style>
+</head>
+<body bgcolor='#d3d3b3'>
+	<center>
+		<div id="container">
+			<img id="mainicon" src="icon.png"><font face='Georgia, "Times New Roman", serif' size=20>Available Reads</font>
+			<br/><br/>
+			<div class="description">
+				<div class="heading2">Easy setup:</div>
+				To get started, find your local library on <a target=_blank href=https://www.overdrive.com/libraries>OverDrive's library search map</a>. Simply click "Add this library to Available Reads" when you find your local library. <br/><br/>
+				If your library doesn't show up initially, try changing the "<span class=ODsearch>Search By</span>" to Name instead of Location. Many library consortiums don't list a location for their group and can only be found by a Name search.<br/><br/>
+				<div id="successText"><font color=#080>Setup complete!</font> Add more libraries to search, or go to <a target=_blank href=https://www.goodreads.com/review/list/?shelf=to-read>your to-read bookshelf</a> to see which books are available!<br/></div><br/>
+      <table>
+      <tr>
+        <td colspan="2">
+				  <div class="heading2">Preferences:</div>
+        </td>
+      </tr>
+      <tr>
+        <td id="import" style="white-space:nowrap" colspan=2>
+          <input type="file" accept="application/JSON" id="fileInput" style="display: none;">
+          <button id="importButton">Import Preferences</button> 
+          &nbsp; &nbsp; &nbsp; 
+          <button id="exportButton">Export Preferences</button>
+          <br/>
+          <br/>
+        </td>
+      </tr>
+      <tr>
+        <td class="preferences" colspan=2>
+          <label id="showLabel" for=showRadio>Show availability on: </label>
+          <br/>
+          <label><input class="check showRadio" type="checkbox" name="showRadio" value="descriptionPage">Book description pages - eg, <a target=_blank href=https://www.goodreads.com/book/show/18114322-the-grapes-of-wrath><i>Grapes of Wrath</i></a></label><br/>
+          <label><input class="check showRadio" type="checkbox" name="showRadio" value="shelfPage">Bookshelves - eg, your <a target=_blank href=https://www.goodreads.com/review/list/?shelf=to-read>to-read shelf</a></label><br/>
+          <label><input class="check showRadio" type="checkbox" name="showRadio" value="listPage">Listopia book lists - eg, <a target=_blank href=https://www.goodreads.com/list/show/264.Books_That_Everyone_Should_Read_At_Least_Once>Books That Everyone <br>Should Read</a></label><br/>
+          <br/>
+        </td>
+      </tr>
+      <tr>
+        <td class="preferences" style="width:300px" >
+          <label>Number of results to show at a time: <input class="showFormat" style="width: 20px;" size=2 type="text" name="showFormat" value="5" id="limitResultCount"> (0 for show all results at once)</label><br/>
+          <label><input class="check showFormat" type="checkbox" name="showFormat" value="linkToOverdriveResults">Link to Overdrive search results instead of Libby results</label><br/>
+          <label><input class="check showFormat" type="checkbox" name="showFormat" value="showHoldsRatio">Show holds/copies ratio next to estimated wait time</label><br/>
+          <label><input class="check showFormat" type="checkbox" name="showFormat" value="hideNotFoundIfOtherResults">Only show "<font color=gray>not found</font>" if no other results</label><br/>
+          <label><input class="check showFormat" type="checkbox" name="showFormat" value="oneLine">Compact results to one line</label><br/>
+          <label><input class="check showFormat" type="checkbox" name="showFormat" value="hideLibrary">Don't show library names in results</label><br/>
+          <label><input class="check showFormat" type="checkbox" name="showFormat" value="hideTitleAndAuthor">Don't show title and authors in results</label><br/>
+          <table><tr><td class="preferences">
+            <label id="formatLabel" for="showFormat">Show availability for:</label><br/>
+          </td><td class="preferences">
+            <label><input class="check showFormat" type="checkbox" name="showFormat" value="eBook">eBooks</label><br/>
+            <label><input class="check showFormat" type="checkbox" name="showFormat" value="audioBook">Audiobooks</label><br/>
+            <label><input class="check hooplaToggle" type="checkbox" name="searchHoopla" value="searchHoopla">Search hoopla (instant borrow, no waitlists)</label><br/>
+            <div style="margin-top:8px; padding:8px; border:1px solid #ccc; max-width:520px">
+              <b>Hoopla accounts</b> — search ALL your hoopla libraries, labeled per library.<br/>
+              Paste the contents of hooplaAccounts.json here, then click Import.<br/>
+              <textarea id="hooplaImportBox" rows="4" style="width:97%; font-size:11px; font-family:monospace"></textarea><br/>
+              <button id="hooplaImportBtn" style="margin-top:4px">Import hoopla accounts</button>
+              <span id="hooplaImportStatus" style="margin-left:8px"></span><br/>
+              <span style="font-size:11px; color:#666">Stored on this machine only — never synced, never uploaded. Failed logins are skipped automatically.</span>
+              <div style="margin-top:10px; border-top:1px dotted #ccc; padding-top:8px">
+                <b>Add a single hoopla library</b> (when you get a new card):<br/>
+                <input id="hooplaAddName" placeholder="Library name" style="width:180px">
+                <input id="hooplaAddCard" placeholder="Card number" style="width:180px">
+                <input id="hooplaAddPin" placeholder="PIN (leave blank if none)" style="width:150px">
+                <button id="hooplaAddBtn" style="margin-top:4px">Add account</button>
+                <span id="hooplaAddStatus" style="margin-left:8px"></span>
+                <div id="hooplaAccountList" style="margin-top:6px; font-size:12px; max-height:180px; overflow:auto"></div>
+              </div>
+            </div>
+          </td></tr>
+          </table>
+          </td>
+        <td class="preferences" style="width:300px">
+    Sample results:
+        <div id="sampleSinglePage"></div>
+</table>
+</td>
+</tr>
+</table>
+<br/>
+				<div class="heading2">Manual setup:</div>
+				If you're not able to add your library through the OverDrive site, you can also manually add your library info. Simply enter a unique name for your entry and the OverDrive URL for your library. This URL must contain ".overdrive.com"; read the section below for more information on how to find this URL.
+			</div>
+			<table>
+				<tr>
+          <td class="labels">
+            Add a library:<br/>
+            <label id="nameLabel" for="nameText">Library Name: </label>
+            <label id="urlLabel" for="urlText">OverDrive URL: </label>
+          </td>
+          <td>
+           <br/>
+           <input class="manual text" id="nameText"/>
+           <input class="manual text" id="urlText"/>
+           <input id="newDesign" type="checkbox"><label for="newDesign">Uses old OverDrive site</label>
+           <br/>
+           <span id="errorText">
+             Error: OverDrive URL<br/>must contain
+             <font face=courier>.overdrive.com</font>.
+           </span>
+           <button class="libraries" id="saveButton">Save</button>
+         </td>
+         <td>
+          <label id="libraryLabel" for="libraryList">Libraries added:</label><br/>
+          <select id="libraryList" size="5" style="width:200px;"></select>
+          <button class="libraries" id="deleteButton">Delete</button>
+        </td>
+      </tr>
+    </table>
+    <div class="description">
+     <div class="heading2">Detailed information:</div>
+     This extension will add an "<b>Availability on <span id="headerText1">Libby</span></b>" listing to each GoodReads 
+     <a target=_blank href=https://www.goodreads.com/book/show/18114322-the-grapes-of-wrath>book description page</a> 
+     and an "<b><font family='Georgia, "Times New Roman", serif' color=#382110>on <span id="headerText2">libby</span></font></b>" column to <a target=_blank href=https://www.goodreads.com/review/list>each bookshelf</a>. A legend of terms and symbols used:<br/><center>
+     <table class="desctable">
+      <tr><td><font color=#080>3 available</font></td><td>3 copies are available</td></tr>
+      <tr><td><font color=#C80>25 days</font></td><td>Estimated to be available in 25 days based on current holds</td></tr>
+      <tr><td><font color=#C80>4/2 holds</font></td><td>4 people waiting for 2 copies of the book</td></tr>
+      <tr><td><font color=#C80>0/1 holds</font></td><td>No one else waiting on the 1 copy checked out</td></tr>
+      <tr><td><font color=#C60>request</font></td><td>Offered by OverDrive, but not in your library's collection</td></tr>
+      <tr><td><font color=gray>not found</font></td><td>No results found searching by book title and author</td></tr>
+      <tr><td><span class="badge">🎧</span></td><td>Audiobook</td>
+      </tr>
+    </table></center>
+    Hover over each listing to see the title and author of the result. Click the listing to open the OverDrive search result page in a new window. Clicking the "<b><font family='Georgia, "Times New Roman", serif' color=#382110>on overdrive</font></b>" column will sort the listings currently displayed by availability. First by available books, then available audiobooks, then holds divided by copies available.
+    <BR/><BR/>
+    <div class="heading2">Finding your library's OverDrive URL:</div>
+    Your library URL must contain <font face='courier'>.overdrive.com</font>. This is usually found by going to your library's digital collection or ebook site and looking at the URL location. <br/><br/>
+    Sometimes major libraries will hide this URL, but you can usually figure it out by simply looking at the domain name or city name. For example:
+    <center>
+      <table class="desctable">
+        <tr><th>City</th><th>Library ebook site</th><th>Actual OverDrive URL</th></tr>
+        <tr><td>New York</td><td>http://ebooks.<b>nypl</b>.org</td><td><b>nypl</b>.lib.overdrive.com</td></tr>
+        <tr><td>Los Angeles</td><td>http://e-media.<b>lapl</b>.org</td><td><b>lapl</b>.lib.overdrive.com</td></tr>
+        <tr><td class=title><b>Santa Monica</b></td><td>http://ebook.smpl.org</td><td><b>santamonica</b>.overdrive.com</td></tr>
+        <tr><td class=title><b>Halifax</b></td><td class=padright>digitalmedia.halifaxpubliclibraries.ca</td><td><b>halifax</b>.lib.overdrive.com</td></tr>
+      </table>
+    </center>
+    <br/>
+    A slightly more advanced way is to do a DNS lookup.
+    <ol><li>Go to a DNS lookup tool like: <a target=_blank href=https://www.dnswatch.info/>https://www.dnswatch.info/</a></li>
+      <li>Paste your library's ebook URL into the Hostname field. (For example, http://ebook.nypl.org/)</li>
+      <li>Click Resolve</li>
+      <li>Copy the overdrive.com URL found into the text box above. (eg, nypl.overdrive.com)</li>
+    </ol>
+    Finally, if you're still having difficulty, then you can also check the source of the library site for the URL.
+    <ol><li>Go to your local library's OverDrive page</li>
+      <li>Press Ctrl+U to view the source.</li>
+      <li>Press Ctrl+F and search for: overdrive.com</li>
+      <li>Copy the URL found into the text box above.</li>
+    </ol>
+  </div>
+</center>
+
+<script src="./jquery-3.7.0.min.js"></script>
+<script src="../goodreads_inject.js"></script>
+<script src="./settings.js"></script>
+</body>

@@ -1,9 +1,9 @@
 {
   "name": "Available Reads",
   "short_name": "AvlbleRds",
-  "version": "5.2.0",
+  "version": "5.5.8",
   "manifest_version": 3,
-  "description": "Displays availability of ebooks and audiobooks from your local library on GoodReads pages.",
+  "description": "Displays availability of ebooks and audiobooks from your local library on GoodReads pages. Audible edition: also shows availability on Audible pages, plus hoopla.",
   "homepage_url": "http://github.com/rhollister",
   "icons": {
     "16": "icons/icon16.png",
@@ -18,7 +18,9 @@
     "page": "src/options/index.html"
   },
   "permissions": [
-    "storage"
+    "storage",
+    "webRequest",
+    "declarativeNetRequest"
   ],
   "content_scripts": [
     {
@@ -35,6 +37,14 @@
       ],
       "js": [
         "src/overdrive_inject.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.audible.com/*"
+      ],
+      "js": [
+        "src/audible_inject.js"
       ]
     }
   ],
@@ -55,6 +65,8 @@
   "content_security_policy": {},
   "host_permissions": [
     "*://www.goodreads.com/*",
-    "*://*.overdrive.com/*"
+    "*://*.overdrive.com/*",
+    "*://*.audible.com/*",
+    "*://*.hoopladigital.com/*"
   ]
 }

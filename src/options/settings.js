@@ -592,3 +592,108 @@ function updateSampleFormats() {
 		});
 	});
 }
+// hoopla toggle (added Dec 2026) — default ON
+chrome.storage.sync.get(["searchHoopla"], function(obj) {
+	$("input.hooplaToggle").prop('checked', obj["searchHoopla"] !== false);
+});
+$("input.hooplaToggle").change(function() {
+	chrome.storage.sync.set({ searchHoopla: $(this).is(':checked') });
+});
+
+// Hoopla account import (v5.5.0) — credentials stored locally only
+// v5.5.2 FIX: upstream disables EVERY button on this page at load
+// ($("button").prop('disabled', true)) and re-enables only its own pair —
+// which grayed out ours. Un-disable ours explicitly (after their line runs;
+// this file's append lands at the end of the script, so we run later).
+$("#hooplaImportBtn, #hooplaAddBtn").prop('disabled', false);
+chrome.storage.local.get(["hooplaAccounts"], function(obj) {
+	const accts = obj["hooplaAccounts"] || [];
+	if (accts.length) {
+		$("#hooplaImportStatus").text(accts.length + " hoopla accounts loaded");
+	}
+});
+$("#hooplaImportBtn").on("click", function() {
+	try {
+		const parsed = JSON.parse($("#hooplaImportBox").val());
+		const raw = (parsed.accounts || []);
+		const accts = raw
+			.filter(function(a) { return a.card; })
+			.map(function(a) {
+				return {
+					label: a.label || a.name || "hoopla",
+					name: a.name || a.label || "hoopla",
+					card: String(a.card).trim(),
+					pin: String(a.pin || "").trim(),
+					enabled: a.enabled !== false
+				};
+			});
+		if (!accts.length) {
+			$("#hooplaImportStatus").text("No accounts found in that JSON");
+			return;
+		}
+		chrome.storage.local.set({ hooplaAccounts: accts }, function() {
+			const libs = {};
+			accts.forEach(function(a) { libs[a.name] = 1; });
+			$("#hooplaImportStatus").text("Imported " + accts.length + " accounts across " + Object.keys(libs).length + " libraries ✓ (local only)");
+		});
+	} catch (e) {
+		$("#hooplaImportStatus").text("Couldn't parse: " + e.message);
+	}
+});
+
+// Hoopla account manager (v5.5.1): list + add + remove, all local-only
+function hooplaRenderAccounts() {
+	chrome.storage.local.get(["hooplaAccounts"], function(obj) {
+		const accts = obj["hooplaAccounts"] || [];
+		const box = $("#hooplaAccountList");
+		box.empty();
+		if (!accts.length) {
+			box.html("<i>No hoopla accounts loaded yet — import or add below.</i>");
+			return;
+		}
+		const libs = {};
+		accts.forEach(function(a) { libs[a.name] = (libs[a.name] || 0) + 1; });
+		box.append($("<div></div>").text(accts.length + " accounts across " + Object.keys(libs).length + " libraries:"));
+		accts.forEach(function(a, idx) {
+			const masked = a.card.length > 4 ? "••••" + a.card.slice(-4) : a.card;
+			const row = $("<div></div>").append(
+				$("<span></span>").text("• " + a.name + " — " + masked + (a.proven ? " ★" : "")),
+				$("<button></button>").text("remove").css({ marginLeft: "8px", fontSize: "11px" }).on("click", function() {
+					chrome.storage.local.get(["hooplaAccounts"], function(o2) {
+						const rest = (o2["hooplaAccounts"] || []).filter(function(x, i2) { return i2 !== idx; });
+						chrome.storage.local.set({ hooplaAccounts: rest }, function() {
+							chrome.storage.local.remove(["hooplaTokenCache_" + a.card]);
+							hooplaRenderAccounts();
+						});
+					});
+				})
+			);
+			box.append(row);
+		});
+	});
+}
+hooplaRenderAccounts();
+
+$("#hooplaAddBtn").on("click", function() {
+	const name = $("#hooplaAddName").val().trim();
+	const card = $("#hooplaAddCard").val().trim();
+	let pin = $("#hooplaAddPin").val().trim();
+	if (!name || !card) {
+		$("#hooplaAddStatus").text("Library name and card number are both needed");
+		return;
+	}
+	if (!pin) { pin = ""; } // some hoopla accounts need no PIN; failed logins skip
+	chrome.storage.local.get(["hooplaAccounts"], function(obj) {
+		const accts = obj["hooplaAccounts"] || [];
+		if (accts.some(function(a) { return a.card === card; })) {
+			$("#hooplaAddStatus").text("That card is already in the account list");
+			return;
+		}
+		accts.push({ label: name, name: name, card: card, pin: pin, enabled: true, proven: true });
+		chrome.storage.local.set({ hooplaAccounts: accts }, function() {
+			$("#hooplaAddStatus").text("Added " + name + " ✓");
+			$("#hooplaAddName").val(""); $("#hooplaAddCard").val(""); $("#hooplaAddPin").val("");
+			hooplaRenderAccounts();
+		});
+	});
+});

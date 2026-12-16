@@ -1,25 +1,42 @@
-# Available Reads
-Displays listings on Goodreads of loan availability of ebooks and audiobooks through your local library's Libby/Overdrive account.
+# Available Reads — Audible Edition
 
-Install for free from your browser extension marketplace:
+A browser extension (Chrome / Edge / Firefox) that shows **library availability on Audible pages** — see whether your libraries (and hoopla libraries) have the audiobook **before you spend a credit**. Everything the original Available Reads does on Goodreads still works, untouched.
 
-* [Chrome Web Store](https://chrome.google.com/webstore/detail/available-goodreads/gclnfffacbjpclfenjgefpfnafmjghhk?hl=en)
-* [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/available-reads/)
-* [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/available-reads/aapmmnijbakhcbdechnnpaikcdmefdeh)
+## Features
 
-![Screenshot](https://github.com/rhollister/goodreads/raw/master/Screenshot_1.png)
+- **Audible.com product pages**: an availability banner with per-library rows — 🎧 available-now counts, wait estimates, holds ratios — across **every library you add, with no cap**
+- **hoopla, multi-account**: add each hoopla login you hold (email + password); every account is logged in, identified, and searched — rows labeled **"at hoopla (LibraryName)"**, since hoopla collections differ per library
+- **Goodreads pages**: upstream behavior, untouched
+- **Self-healing on Audible**: Audible re-renders its pages constantly; the banner re-hangs itself if wiped and relocates if its anchor is hidden
+- **Tidy results**: top hits shown, "show N more" for the rest
 
-![Screenshot](https://github.com/rhollister/goodreads/raw/master/Screenshot_2.png)
+## Install (Chrome — load unpacked)
 
-## How to install AvailableReads on your Mobile Phone
-To use this extension on your Android phone (unfortunately [Firefox Nightly is not available on iOS](https://support.mozilla.org/en-US/kb/add-ons-firefox-ios)):
+1. Keep the `dist/` folder somewhere permanent
+2. `chrome://extensions` → enable **Developer mode**
+3. **Load unpacked** → select the `dist/` folder
+4. Open any Audible book page (`audible.com/pd/...`) and look for the banner
 
-1. Download and install [Firefox Nightly](https://play.google.com/store/apps/details?id=org.mozilla.fenix&hl=en_US&gl=US)
-2. Follow [Mozilla's directions to install a custom add-on](https://support.mozilla.org/en-US/kb/extended-add-support).
-   1. Tap on the three dot menu and select `Settings`.
-   2. Tap on `About Firefox Nightly`.
-    3. Tap the Firefox Nightly logo five times until the “Debug menu enabled” notification appears.
-    4. Navigate back to `Settings`. You will now see a new entry for `Custom Add-on collection`, open it.
-    5. Use `14273671` for the collection owner id and `AvailableReads` for the name.
-    6. After you tap `OK`, the application will close and restart.
-3. Bonus: export your desktop browser's AvailableReads preferences and import them into your mobile AvailableReads
+## Set up your libraries
+
+1. Extension options → add your OverDrive/Libby libraries (search by name, add as many as you like)
+2. Choose formats (audiobooks/ebooks) and display preferences
+3. Optional: paste a `hooplaAccounts.json` or add hoopla logins one at a time in the **Hoopla accounts** section
+
+## Privacy
+
+- Hoopla credentials are stored **only** in your browser's local extension storage on your own computer — never synced, never uploaded, never included in this repository
+- Credentials are sent **only** to hoopla's own login API when logging in or searching
+- OverDrive searches go directly from your browser to OverDrive's public API
+
+## Credits & provenance
+
+- Audible support, hoopla multi-account search, and the self-healing banner were contributed by **sage — a friend of the author**.
+
+- Upstream: [rhollister/goodreads](https://github.com/rhollister/goodreads) ("Available Reads") — the OverDrive engine, Goodreads integration, and options framework
+- The hoopla login/search API flow and the JSON-LD page-extraction strategy were learned from studying the shipped code of the (closed-source) Library Extension
+- Audible support, hoopla multi-account search, and self-healing banner added in this fork
+
+## License
+
+Same license as upstream (see LICENSE).

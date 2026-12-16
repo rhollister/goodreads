@@ -1,0 +1,72 @@
+{
+  "name": "Available Reads",
+  "short_name": "AvailableReads",
+  "version": "5.5.8",
+  "manifest_version": 3,
+  "description": "Displays availability of ebooks and audiobooks from your local library on GoodReads pages. Audible edition: also shows availability on Audible pages, plus hoopla.",
+  "homepage_url": "http://github.com/rhollister",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "src/options/index.html"
+  },
+  "permissions": [
+    "storage",
+    "webRequest",
+    "declarativeNetRequest"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.goodreads.com/*"
+      ],
+      "js": [
+        "src/goodreads_inject.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.overdrive.com/libraries"
+      ],
+      "js": [
+        "src/overdrive_inject.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.audible.com/*"
+      ],
+      "js": [
+        "src/audible_inject.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/throbber.gif",
+        "icons/icon25.png",
+        "icons/icon25-hover.png",
+        "icons/icon48.png",
+        "src/options/index.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "content_security_policy": {},
+  "host_permissions": [
+    "*://www.goodreads.com/*",
+    "*://*.overdrive.com/*",
+    "*://*.audible.com/*",
+    "*://*.hoopladigital.com/*"
+  ]
+}
