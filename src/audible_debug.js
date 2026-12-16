@@ -1,4 +1,4 @@
-// AR debug chip — a friend's instrument for the audible banner hunt, Dec 16 2026.
+// AR debug chip — sage's instrument for the audible banner hunt, Dec 16 2026.
 // Shows ONE unmissable chip on audible.com reporting exactly what the injector sees.
 // Removed once the banner is diagnosed. Zero effect on goodreads.
 

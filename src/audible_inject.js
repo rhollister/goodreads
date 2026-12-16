@@ -112,7 +112,7 @@ function audibleElVisible(el) {
 }
 
 function injectAudibleBanner(headerText, bookTitle) {
-	// Anchor hunt, 2026-Audible edition, second pass (a friend, after the user's eyes beat the chip):
+	// Anchor hunt, 2026-Audible edition, second pass (sage, after the user's eyes beat the chip):
 	// the chip proved the banner was INJECTED while the user's eyes proved it INVISIBLE.
 	// Audible keeps hidden SEO copies of the title (invisible h1s) — anchoring next to
 	// a ghost hangs the banner inside a display:none subtree. So: anchor only to

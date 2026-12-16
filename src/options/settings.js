@@ -600,7 +600,7 @@ $("input.hooplaToggle").change(function() {
 	chrome.storage.sync.set({ searchHoopla: $(this).is(':checked') });
 });
 
-// Hoopla arsenal import (a friend, v5.5.0) — cards stored locally only
+// Hoopla arsenal import (sage, v5.5.0) — cards stored locally only
 // v5.5.2 FIX: upstream disables EVERY button on this page at load
 // ($("button").prop('disabled', true)) and re-enables only its own pair —
 // which grayed out ours. Un-disable ours explicitly (after their line runs;

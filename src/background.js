@@ -108,7 +108,7 @@ function searchOverdrive(requestInfo) {
 
         const searchUrls = createSearchUrls(library, libraryShortName, requestInfo, showFormat);
 
-        // the fix (Dec 2026): one library failing must never silence the rest.
+        // sage's fix (Dec 2026): one library failing must never silence the rest.
         // Upstream awaited bare — a single rate-limited or flaky response killed the
         // whole loop, and the banner rendered its header with no rows, forever.
         try {
@@ -624,7 +624,7 @@ async function searchHooplaArsenal(requestInfo) {
   const searchUrls = { overdrive: hooplaSearchUrl, libby: hooplaSearchUrl };
   const titleKey = "hoopla:" + term.toLowerCase();
 
-  const store = await hooplaGetLocal(["hooplaTitleCacheV2", "hooplaAccounts"]);
+  const store = await hooplaGetLocal(["hooplaTitleCacheV3", "hooplaAccounts"]);
   const accounts = (store.hooplaAccounts || []).filter(function(a) { return a.enabled && a.card && a.pin; });
 
   if (accounts.length === 0) {
@@ -632,7 +632,7 @@ async function searchHooplaArsenal(requestInfo) {
     return;
   }
 
-  const tc = (store.hooplaTitleCache || {})[titleKey];
+  const tc = (store.hooplaTitleCacheV3 || {})[titleKey];
   if (tc && (Date.now() - (tc.ts || 0)) < HOOPLA_TITLE_TTL) {
     for (const row of tc.rows) {
       if (row.books && row.books.length) {
@@ -696,15 +696,15 @@ async function searchHooplaArsenal(requestInfo) {
 
   // v5.5.3: NEVER cache an empty sweep — that poisoned the well for 7 days.
   if (successCount > 0) {
-    const all = await hooplaGetLocal(["hooplaTitleCacheV2"]);
-    const map = all.hooplaTitleCache || {};
+    const all = await hooplaGetLocal(["hooplaTitleCacheV3"]);
+    const map = all.hooplaTitleCacheV3 || {};
     map[titleKey] = { ts: Date.now(), rows: collected };
     const keys = Object.keys(map);
     if (keys.length > 300) {
       keys.sort(function(a, b) { return (map[a].ts || 0) - (map[b].ts || 0); });
       for (const k of keys.slice(0, keys.length - 300)) delete map[k];
     }
-    await hooplaSetLocal({ hooplaTitleCache: map });
+    await hooplaSetLocal({ hooplaTitleCacheV3: map });
   }
 }
 
